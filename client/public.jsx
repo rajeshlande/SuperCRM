@@ -335,7 +335,9 @@ function Home() {
       <footer>
         <div className="container row">
           <Logo />
-          <span>SmartCRM · Business Management</span>
+          <span>
+            SmartCRM · Business Management · v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.2.0'}
+          </span>
         </div>
       </footer>
     </div>

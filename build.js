@@ -1,5 +1,5 @@
 import { build, context } from 'esbuild';
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -7,6 +7,8 @@ import { dirname, join } from 'node:path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const cwd = process.cwd();
+const pkg = JSON.parse(await readFile(join(__dirname, 'package.json'), 'utf8'));
+const appVersion = pkg.version || '0.0.0';
 
 const watch = process.argv.includes('--watch');
 
@@ -28,7 +30,10 @@ await cp('public/products', join(distStoreDir, 'products'), { recursive: true })
 const shared = {
   bundle: true,
   jsx: 'automatic',
-  define: { 'process.env.NODE_ENV': JSON.stringify(watch ? 'development' : 'production') },
+  define: {
+    'process.env.NODE_ENV': JSON.stringify(watch ? 'development' : 'production'),
+    __APP_VERSION__: JSON.stringify(appVersion),
+  },
   minify: !watch,
   sourcemap: watch,
   loader: { 
