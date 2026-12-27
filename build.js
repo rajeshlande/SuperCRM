@@ -43,7 +43,6 @@ const shared = {
   format: 'esm',
   entryNames: '[dir]/[name]',
   metafile: true,
-  external: ['react', 'react-dom', 'lucide-react'],
 };
 const crmConfig = { ...shared, entryPoints: ['client/main.jsx'], outdir: distDir };
 const storeConfig = { ...shared, entryPoints: ['client/store.jsx'], outdir: distStoreDir };
