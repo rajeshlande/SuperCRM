@@ -53,7 +53,6 @@ START-HERE.txt
 # Distribution files
 runtime/
 bundle.js
-build.js
 start.mjs
 start-public.cmd
 Start-SmartCRM.cmd
@@ -77,6 +76,5 @@ SmartCRM.postman_collection.json
 # Password hash file (for local development)
 password_hash.txt
 
-# Public assets that should be served directly (keep these)
-public/
+# Generated store build (regenerated on Vercel by build.js)
 dist-store/
