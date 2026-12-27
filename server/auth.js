@@ -11,6 +11,7 @@ import {
   newUser,
   txt,
   email,
+  phone,
   password,
   optional,
   safeUser,
@@ -19,7 +20,10 @@ import {
 
 const cookieOptions = {
   httpOnly: true,
-  secure: env.SECURE_COOKIE === 'true',
+  secure:
+    env.SECURE_COOKIE === 'true' ||
+    process.env.VERCEL === '1' ||
+    process.env.NODE_ENV === 'production',
   sameSite: 'lax',
   path: '/',
 };
@@ -34,7 +38,7 @@ const readCookie = (req, cookieName) => {
 const sessionId = (req, cookieName = 'crm') => digest(readCookie(req, cookieName));
 const throttle = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 30,
+  limit: 15,
   skipSuccessfulRequests: true,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
@@ -111,8 +115,8 @@ export function authRoutes(
       portalHint || 'Customer sign-up is available on the separate Customer Store website.',
       403,
     );
-    const f = z.object({ name: txt(80, 2), email, password }).parse(req.body);
-    const user = await newUser('customer', f.name, f.email, f.password);
+    const f = z.object({ name: txt(80, 2), email, phone, password }).parse(req.body);
+    const user = await newUser('customer', f.name, f.email, f.password, { phone: f.phone });
     await c.users.insertOne(user);
     await issue(c, req, res, user, false, cookieName);
   });

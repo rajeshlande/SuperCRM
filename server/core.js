@@ -12,7 +12,9 @@ const vercelPort = process.env.PORT ? Number(process.env.PORT) : null;
 const defaultPort = vercelPort || 5000;
 const defaultStorePort = vercelPort ? vercelPort + 1 : 5001;
 
-export const env = {};
+export const env = {
+  SECURE_COOKIE: process.env.SECURE_COOKIE,
+};
 export const host = '0.0.0.0',
   port = Number(process.env.SMARTCRM_PORT || defaultPort),
   storePort = Number(process.env.SMARTCRM_STORE_PORT || defaultStorePort);
@@ -33,8 +35,12 @@ export async function hashPassword(password, salt = randomBytes(16).toString('he
   return salt + ':' + key.toString('hex');
 }
 export async function matches(password, hash) {
+  if (typeof hash !== 'string' || !hash.includes(':')) return false;
   const encoded = await hashPassword(password, hash.split(':')[0]);
-  return timingSafeEqual(Buffer.from(encoded), Buffer.from(hash));
+  const a = Buffer.from(encoded);
+  const b = Buffer.from(hash);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }
 export function check(valid, message, status = 400) {
   if (!valid) throw Object.assign(new Error(message), { status, expose: true });
@@ -47,7 +53,18 @@ export const txt = (max = 120, min = 1) => z.string().trim().min(min).max(max);
 export const optional = (max = 120) => txt(max, 0).default('');
 export const money = z.number().int().min(0).max(100000000);
 export const password = z.string().min(10, 'Choose at least 10 characters.').max(128);
-export const email = txt(200).toLowerCase().pipe(z.email());
+export const email = txt(200)
+  .toLowerCase()
+  .pipe(z.email('Enter a valid email address.'));
+export const phone = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s\-()]/g, ''))
+  .refine(
+    (v) => v === '' || /^\+?[1-9]\d{9,14}$/.test(v),
+    'Enter a valid mobile number (10–15 digits, optional + country code).',
+  )
+  .default('');
 export const date = z.iso.date();
 export const safeUser = { password: 0, resetHash: 0, resetUntil: 0, authVersion: 0 };
 export const row = (prefix, values) => ({ _id: id(prefix), created: new Date(), ...values });
