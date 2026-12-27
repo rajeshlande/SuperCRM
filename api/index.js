@@ -35,11 +35,11 @@ export async function PATCH(req) {
 
 export async function OPTIONS(req) {
   return new Response(null, {
-    status: 200,
+    status: 204,
     headers: {
-      'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS, PATCH',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization, Cookie',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Cache-Control': 'no-store',
     },
   });
 }
@@ -186,12 +186,13 @@ async function handleRequest(req, method) {
   } catch (error) {
     console.error('API Error:', error);
     return new Response(
-      JSON.stringify({ error: error.message || 'Internal server error' }),
+      JSON.stringify({ error: 'Internal server error' }),
       {
         status: 500,
         headers: {
           'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
         },
       }
     );
