@@ -52,7 +52,6 @@ input,
 select,
 textarea {
   -webkit-tap-highlight-color: transparent;
-  tap-highlight-color: transparent;
 }
 
 /* Prevent long press on images and links */
@@ -61,7 +60,7 @@ a {
   -webkit-touch-callout: none;
 }
 
-/* Form elements optimized for mobile */
+/* Form elements: keep crisp 14px scale on desktop, 16px on mobile to avoid iOS zoom */
 input[type='text'],
 input[type='email'],
 input[type='tel'],
@@ -71,18 +70,29 @@ input[type='time'],
 input[type='month'],
 textarea,
 select {
-  font-size: 16px !important;
   -webkit-appearance: none;
   appearance: none;
 }
 
-/* Larger touch targets */
+@media (max-width: 768px) {
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  input[type='number'],
+  input[type='date'],
+  input[type='time'],
+  input[type='month'],
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Larger touch targets for interactive controls (not compact badges) */
 .btn,
 .back,
 .more,
-.badge,
-.list-item,
-.card {
+.list-item {
   min-height: 44px;
   min-width: 44px;
 }
@@ -91,9 +101,6 @@ select {
 .no-select {
   user-select: none;
   -webkit-user-select: none;
-}
-* {
-  box-sizing: border-box;
 }
 body,
 h1,
